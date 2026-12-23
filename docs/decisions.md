@@ -1736,3 +1736,44 @@ Réglages) lit le quota du seul compte actif, via l'en-tête de la réponse. Il 
 pas la consommation réelle du mois, qui est la somme des deux comptes. Un voyant OK
 ne dit pas que le mois a été économe, et le seuil `pipeline.closing.quota_reserve`
 ne s'applique qu'au compte en cours.
+
+## 2026-12-23 — Première lecture du journal : le modèle reproduit Bet365, rien de plus
+
+**Mesure** : `log:report` sur le VPS (base de référence), 505 matchs clôturés du Top 5,
+5 050 lignes, aucune en attente, 3 matchs non clôturables (1 abandonné, 2 reportés),
+aucun match contaminé. Premier calcul du pipeline de chaque match, modèle marché seul.
+
+| Marché | Brier modèle | Brier Bet365 équitable | Différence | Erreur type |
+|---|---|---|---|---|
+| 1X2 | 0,18763 | 0,18757 | +0,00006 | 0,00025 |
+| Over/Under 2.5 | 0,23232 | 0,23224 | +0,00008 | 0,00015 |
+| BTTS (test indépendant) | 0,24048 | 0,24019 | +0,00029 | 0,00052 |
+
+**Lecture** :
+
+- **Modèle et bookmaker indiscernables** sur les trois marchés : chaque différence est
+  bien inférieure à son erreur type. Résultat attendu : les λ sont ajustés sur les cotes
+  Bet365, le modèle les traduit en probabilités cohérentes entre marchés sans ajouter
+  d'information.
+- **Calibration correcte** sur les tranches peuplées (1X2 25–30 % : annoncé 27,0 %,
+  observé 28,7 %, 286 lignes ; 40–45 % : 42,4 % contre 43,4 %, 99 lignes). L'écart le
+  plus marqué parmi elles, 1X2 20–25 % (22,8 % contre 19,3 %, 305 lignes), reste
+  d'environ 1,5 erreur type binomiale, et les lignes d'un même match ne sont pas
+  indépendantes. Les grands écarts (75–80 % : 94,4 % observé sur 18 lignes) n'existent
+  que dans des tranches de moins de 20 lignes.
+- **BTTS**, seul marché du journal non utilisé pour ajuster les λ : jeu égal avec la cote
+  BTTS de Bet365. La forme de la loi jointe tient en conditions réelles, comme dans le
+  backtest de l'étape 2.
+- **Par championnat** : de 84 à 115 matchs, sous le seuil de 200. Aucune conclusion.
+
+**Conséquence à retenir** : l'écart affiché entre probabilité du modèle et cote réelle
+reflète la marge du bookmaker, pas une information. Le système est mesurable et calibré,
+il ne voit rien que le marché ne voie déjà. Seule l'étape 4 (information absente des
+cotes d'ouverture) peut changer ce constat. Aucune modification du code.
+
+**Lignes du modèle complet après l'abandon** : 50 lignes (5 matchs), toutes calculées le
+06/11/2026, portent encore `full_model_probability`. Le VPS a tourné avec l'ancien code
+entre la fusion du 03/11 et sa mise à jour, faite entre le passage du 06/11 et celui du
+07/11 ; aucune ligne depuis. Sans effet sur la mesure : `model_probability` est le modèle
+marché seul dans tous les cas, et le modèle complet n'est plus lu nulle part. Lignes
+conservées, comme les 202 matchs du 03/11.

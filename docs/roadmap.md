@@ -508,6 +508,13 @@ conservées comme preuve. Premier résultat que seul le journal pouvait produire
 Noté le même jour : deux comptes The Odds API en alternance, le voyant de
 `system:status` ne voit que le compte actif.
 
+Lecture du 23/12/2026 (branche `docs/lecture-journal-505`) : **première calibration en
+conditions réelles**, 505 matchs clôturés. Le modèle est indiscernable de Bet365 équitable
+sur 1X2, O/U 2.5 et BTTS (différences de Brier très inférieures à leur erreur type),
+calibration correcte sur les tranches peuplées. Le système traduit le marché sans rien
+y ajouter : la suite passe par l'étape 4. 50 lignes du 06/11 portent encore le modèle
+complet (VPS mis à jour avec retard), sans effet sur la mesure (`docs/decisions.md`).
+
 **À faire par l'utilisateur** : `docs/deploiement.md`, étapes 1 à 8. La bascule (étape
 7) se fait en une seule session ; son point de non-retour est la pose de la crontab.
 
